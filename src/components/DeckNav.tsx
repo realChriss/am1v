@@ -1,35 +1,26 @@
-import type { RefObject } from 'react'
-import { ChevronIcon } from './icons'
+import { MARK_TEXT } from '../content'
+
+const PLACES = [MARK_TEXT, 'Projects', 'Skills']
 
 type DeckNavProps = {
-  navRef: RefObject<HTMLElement | null>
-  atStart: boolean
-  atEnd: boolean
-  onStep: (step: number) => void
+  active: boolean
+  slide: number
+  onGo: (slide: number) => void
 }
 
-export default function DeckNav({ navRef, atStart, atEnd, onStep }: DeckNavProps) {
+export default function DeckNav({ active, slide, onGo }: DeckNavProps) {
   return (
-    <nav className="am-nav" ref={navRef} aria-label="Pages">
-      <button
-        type="button"
-        className="am-step am-step-up"
-        onClick={() => onStep(-1)}
-        disabled={atStart}
-        aria-label="Previous page"
-      >
-        <ChevronIcon />
-      </button>
-
-      <button
-        type="button"
-        className="am-step am-step-down"
-        onClick={() => onStep(1)}
-        disabled={atEnd}
-        aria-label="Next page"
-      >
-        <ChevronIcon />
-      </button>
+    <nav className="am-nav" aria-label="Pages" inert={!active}>
+      {PLACES.map((name, i) => (
+        <button
+          key={name}
+          type="button"
+          onClick={() => onGo(i)}
+          aria-current={i === slide ? 'page' : undefined}
+        >
+          {name}
+        </button>
+      ))}
     </nav>
   )
 }

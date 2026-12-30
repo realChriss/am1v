@@ -14,6 +14,12 @@ public/fonts/archivo-mark.woff2  (subset)
   https://github.com/Omnibus-Type/Archivo
   SIL Open Font License, Version 1.1 (reproduced below)
 
+src/fonts/outfit-mark.woff2  (subset)
+  Outfit
+  Copyright 2021 The Outfit Project Authors
+  https://github.com/Outfitio/Outfit-Fonts
+  SIL Open Font License, Version 1.1 (reproduced below)
+
 src/fonts/sora-latin.woff2, src/fonts/sora-latin-ext.woff2  (subsets)
   Sora
   Copyright 2019 The Sora Project Authors

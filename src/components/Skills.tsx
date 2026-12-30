@@ -1,35 +1,33 @@
-import type { CSSProperties } from 'react'
 import { SKILLS } from '../content'
 
-type SkillsProps = { shown: boolean }
+type SkillsProps = { active: boolean }
 
-export default function Skills({ shown }: SkillsProps) {
+export default function Skills({ active }: SkillsProps) {
   return (
     <section
-      className={`am-skills${shown ? ' is-shown' : ''}`}
-      data-pane
+      className="am-pane"
+      data-active={active || undefined}
       aria-labelledby="am-skills-title"
-      inert={!shown}
+      inert={!active}
     >
-      <div className="am-skills-inner">
-        <h2 className="am-pane-title" id="am-skills-title">
-          Skills
+      <div className="am-bed" data-surface="skills">
+        <h2 id="am-skills-title">
+          <span data-gl="room">Skills</span>
         </h2>
 
-        <ul className="am-skill-rail">
-          {SKILLS.map(({ name, Icon }, i) => (
-            <li key={name} style={{ '--i': i } as CSSProperties}>
-              <div className="am-skill am-tick-frame am-glass" data-skill={name}>
-                <span className="am-ticks" aria-hidden="true" />
+        <ul>
+          {SKILLS.map(({ name, Icon }) => (
+            <li key={name} data-item data-skill={name}>
+              <span className="am-icon" data-gl="room">
                 <Icon />
-                <span className="am-skill-name">{name}</span>
-              </div>
+              </span>
+              <span data-gl="room">{name}</span>
             </li>
           ))}
         </ul>
 
-        <p className="am-skills-more" style={{ '--i': SKILLS.length } as CSSProperties}>
-          and a lot more…
+        <p>
+          <span data-gl="room">and a lot more</span>
         </p>
       </div>
     </section>

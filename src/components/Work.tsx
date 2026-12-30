@@ -1,24 +1,35 @@
 import { PROJECTS } from '../content'
-import ProjectItem from './ProjectItem'
 
-type WorkProps = { shown: boolean }
+type WorkProps = { active: boolean }
 
-export default function Work({ shown }: WorkProps) {
+export default function Work({ active }: WorkProps) {
   return (
     <section
-      className={`am-work${shown ? ' is-shown' : ''}`}
-      data-pane
+      className="am-pane"
+      data-active={active || undefined}
       aria-labelledby="am-work-title"
-      inert={!shown}
+      inert={!active}
     >
-      <div className="am-work-inner">
-        <h2 className="am-pane-title" id="am-work-title">
-          Projects
+      <div className="am-wall" data-surface="work">
+        <h2 id="am-work-title">
+          <span data-gl="dom">Projects</span>
         </h2>
 
-        <ul className="am-projects">
-          {PROJECTS.map((project, i) => (
-            <ProjectItem key={project.name} project={project} index={i} />
+        <ul>
+          {PROJECTS.map(({ name, blurb, href, Icon }) => (
+            <li key={name} data-item>
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                <span className="am-icon" data-gl="room" aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className="am-name">
+                  <span data-gl="room">{name}</span>
+                </span>
+                <span className="am-blurb">
+                  <span data-gl="dom">{blurb}</span>
+                </span>
+              </a>
+            </li>
           ))}
         </ul>
       </div>

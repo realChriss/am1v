@@ -2,7 +2,7 @@
 
 Personal portfolio site.
 
-![am1v](assets/cover.webp)
+![am1v](public/cover.jpg)
 
 ## License
 

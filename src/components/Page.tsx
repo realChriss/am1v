@@ -1,10 +1,9 @@
-import { useCallback, useRef, type CSSProperties } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import '../app.css'
+import { VIDEO_SRC } from '../content'
 import { useDeck } from '../hooks/useDeck'
-import { useField } from '../hooks/useField'
-import { usePhase } from '../hooks/usePhase'
+import { useRoom } from '../hooks/useRoom'
 import { useVideo } from '../hooks/useVideo'
-import Backdrop from './Backdrop'
 import DeckNav from './DeckNav'
 import Gate from './Gate'
 import Hero from './Hero'
@@ -12,60 +11,50 @@ import Skills from './Skills'
 import Volume from './Volume'
 import Work from './Work'
 
+const SAVE_DATA = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
+
 export default function Page() {
-  const { phase, endGlitch, start, refs } = usePhase()
-  const trackRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const hostRef = useRef<HTMLDivElement>(null)
+  const [entered, setEntered] = useState(false)
 
-  const glitching = phase === 'glitch'
-  const revealed = phase === 'intro' || phase === 'ready'
-  const live = revealed || glitching
-
-  const { canvasRef, fieldKey, lit } = useField({ active: live })
-  const { videoRef, volume, setVolume, roll } = useVideo({ active: live && lit })
-  const { slide, moved, atStart, atEnd, go } = useDeck({ enabled: phase === 'ready', trackRef })
+  const { videoRef, plain, onError, volume, setVolume, roll, bass } = useVideo()
+  const { slide, setSlide } = useDeck({ enabled: entered })
+  const view = useRoom({ rootRef, hostRef, videoRef, enabled: !plain, bass, entered, slide })
 
   const enter = useCallback(() => {
-    if (start()) roll()
-  }, [start, roll])
-
-  const flags = [
-    phase === 'hold' && 'is-hold',
-    phase === 'gate' && 'is-gate',
-    glitching && 'is-glitch',
-    live && 'is-mark',
-    live && 'is-live',
-    revealed && 'is-intro',
-    lit && 'is-lit',
-    moved && 'is-moved',
-  ]
+    roll()
+    setEntered(true)
+  }, [roll])
 
   return (
-    <div className={['am-page', ...flags.filter(Boolean)].join(' ')}>
-      <Backdrop
-        canvasRef={canvasRef}
-        videoRef={videoRef}
-        fieldKey={fieldKey}
-        ready={phase !== 'hold'}
+    <div className={`am-page is-${view}${entered ? ' is-live' : ''}`} ref={rootRef}>
+      <div className="am-room" ref={hostRef} aria-hidden="true" />
+      <video
+        key={plain ? 'plain' : 'cors'}
+        ref={videoRef}
+        className="am-video"
+        src={VIDEO_SRC}
+        crossOrigin={plain ? undefined : 'anonymous'}
+        onError={onError}
+        loop
+        muted
+        playsInline
+        preload={SAVE_DATA ? 'none' : 'auto'}
+        aria-hidden="true"
+        tabIndex={-1}
       />
 
-      <div className="am-track" ref={trackRef} style={{ '--slide': slide } as CSSProperties}>
-        <Hero
-          active={atStart}
-          stackRef={refs.stackRef}
-          markRef={refs.markRef}
-          faceRef={refs.faceRef}
-          glitching={glitching}
-          onGlitchDone={endGlitch}
-        />
-        <Work shown={slide === 1} />
-        <Skills shown={slide === 2} />
-      </div>
+      <main>
+        <Hero active={entered && slide === 0} />
+        <Work active={entered && slide === 1} />
+        <Skills active={entered && slide === 2} />
+      </main>
 
-      <DeckNav navRef={refs.navRef} atStart={atStart} atEnd={atEnd} onStep={go} />
+      <DeckNav active={entered} slide={slide} onGo={setSlide} />
+      <Volume value={volume} onChange={setVolume} active={entered} />
 
-      <Volume value={volume} onChange={setVolume} active={revealed} />
-
-      {phase === 'gate' && <Gate onEnter={enter} />}
+      {!entered && view !== 'dark' && <Gate onEnter={enter} />}
     </div>
   )
 }
